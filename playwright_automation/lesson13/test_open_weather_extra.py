@@ -1,0 +1,25 @@
+#test_open_weather_map.py
+import json
+
+import pytest
+from playwright.sync_api import Playwright
+
+WEATHER_API_URL="https://api.openweathermap.org/data/2.5/weather"
+CITY_NAME="Jerusalem,IL"
+API_KEY="ad48510a9aed1ff96b51557d94bc5964"
+UNITS="metric"
+class Test_Open_Weather_Map:
+    @pytest.fixture(scope="class",autouse=True)
+    def setup(self,playwright:Playwright):
+        global request_context
+        request_context=playwright.request.new_context(base_url=WEATHER_API_URL)
+        yield
+        request_context.dispose()
+
+    def test_get_request(self):
+       api_paramas=dict(appid=API_KEY,q=CITY_NAME,units=UNITS)
+       response=request_context.get(url="",params=api_paramas)
+       weather_data=response.json()
+       tempearture = weather_data["main"]["temp"]
+       print(f"The temperature is:{tempearture}")
+       assert tempearture > 10
